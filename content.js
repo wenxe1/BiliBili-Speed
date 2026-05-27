@@ -420,9 +420,34 @@
     });
   }
 
+  function isFullscreenMode() {
+    if (
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.mozFullScreenElement ||
+      document.msFullscreenElement
+    ) {
+      return true;
+    }
+
+    const fullscreenSelectors = [
+      '.bpx-player-container[data-screen="web"]',
+      '.bpx-player-container[data-screen="full"]',
+      '.bpx-player-container.bpx-state-web-fullscreen',
+      '.bpx-player-container.bpx-state-fullscreen',
+      '#bilibiliPlayer.mode-webfullscreen',
+      '#bilibiliPlayer.mode-fullscreen',
+      '.bilibili-player.mode-webfullscreen',
+      '.bilibili-player.mode-fullscreen'
+    ];
+
+    return fullscreenSelectors.some((selector) => document.querySelector(selector));
+  }
+
   function refreshPageState() {
     const hasVideo = Boolean(getVisibleVideo());
-    setPanelVisible(hasVideo);
+    const shouldShowPanel = hasVideo && !isFullscreenMode();
+    setPanelVisible(shouldShowPanel);
     if (hasVideo) syncAllAddedSpeeds();
   }
 
@@ -634,6 +659,10 @@
       childList: true,
       subtree: true
     });
+
+    document.addEventListener('fullscreenchange', refreshPageState);
+    document.addEventListener('webkitfullscreenchange', refreshPageState);
+    window.addEventListener('resize', refreshPageState);
 
     window.setInterval(refreshPageState, 1200);
   }
